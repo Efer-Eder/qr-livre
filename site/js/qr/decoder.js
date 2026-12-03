@@ -1,4 +1,3 @@
-// Leitor de QR code a partir da matriz de módulos (já amostrada).
 import { decodeBlock } from './rs.js';
 import {
   ECC_LEVELS,
@@ -45,10 +44,6 @@ function countBits(mode, version) {
   return { 1: [10, 12, 14], 2: [9, 11, 13], 4: [8, 16, 16], 8: [8, 10, 12] }[mode][i];
 }
 
-/**
- * @param {boolean[][]} modules matriz quadrada, true = escuro
- * @returns {{ text: string, version: number, ecc: string, mask: number, errors: number, capacity: number, blocks: number } | null}
- */
 export function decodeMatrix(modules) {
   const size = modules.length;
   const version = versionOfSize(size);
@@ -64,7 +59,6 @@ export function decodeMatrix(modules) {
   const codewords = new Uint8Array(layout.totalCodewords);
   for (let i = 0; i < layout.totalCodewords * 8; i++) codewords[i >>> 3] |= bits[i] << (7 - (i & 7));
 
-  // Desfaz a intercalação.
   const blocks = layout.dataLens.map((len) => ({ len, bytes: [] }));
   const maxLen = Math.max(...layout.dataLens);
   let k = 0;
@@ -121,7 +115,7 @@ function parseData(data, version) {
       const mode = read(4);
       if (mode === 0) break;
       if (mode === 7) {
-        // ECI: lemos e seguimos tratando os bytes como UTF-8.
+
         const first = read(8);
         if ((first & 0x80) !== 0) read((first & 0x40) === 0 ? 8 : 16);
         continue;
@@ -148,7 +142,7 @@ function parseData(data, version) {
         const n = read(countBits(4, version));
         for (let i = 0; i < n; i++) bytes.push(read(8));
       } else {
-        return null; // Kanji e modos estruturados ficam de fora
+        return null;
       }
     }
   } catch {

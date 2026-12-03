@@ -1,8 +1,3 @@
-// Tipos de conteúdo do QR Livre. Cada tipo descreve os campos do formulário
-// e monta o texto que vai dentro do QR. Tudo é estático: o QR nunca expira.
-
-// ---------- utilidades ----------
-
 export function digits(s) {
   return String(s || '').replace(/\D+/g, '');
 }
@@ -13,7 +8,6 @@ export function stripAccents(s) {
 
 const trim = (s) => String(s ?? '').trim();
 
-// Telefone em formato internacional. Número brasileiro sem DDI ganha +55.
 export function phoneE164(raw) {
   const s = trim(raw);
   if (!s) return '';
@@ -32,12 +26,10 @@ export function normalizeUrl(raw) {
   return 'https://' + s;
 }
 
-// Escape do formato WIFI: e MECARD: (barra invertida antes de \ ; , : ").
 function escMe(s) {
   return String(s ?? '').replace(/([\\;,:"])/g, '\\$1');
 }
 
-// Escape de valores de vCard e iCalendar.
 function escV(s) {
   return String(s ?? '').replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/([,;])/g, '\\$1');
 }
@@ -48,8 +40,6 @@ function query(params) {
     .map(([k, v]) => `${k}=${encodeURIComponent(trim(v))}`);
   return parts.length ? '?' + parts.join('&') : '';
 }
-
-// ---------- Pix (BR Code estático, padrão EMV do Banco Central) ----------
 
 export function crc16(str) {
   let crc = 0xffff;
@@ -99,7 +89,6 @@ export function validCnpj(cnpj) {
   return calc(12) === Number(d[12]) && calc(13) === Number(d[13]);
 }
 
-/** Normaliza a chave Pix conforme o tipo. Devolve { key, warning }. */
 export function pixKey(kind, raw) {
   const s = trim(raw);
   if (!s) return { key: '', warning: '' };
@@ -126,7 +115,7 @@ export function pixKey(kind, raw) {
 export function parseAmount(raw) {
   const s = trim(raw).replace(/^R\$\s*/i, '');
   if (!s) return '';
-  // Aceita 1.234,56 / 1234,56 / 1234.56
+
   const norm = s.includes(',') ? s.replace(/\./g, '').replace(',', '.') : s;
   const n = Number(norm);
   if (!Number.isFinite(n) || n <= 0) return null;
@@ -155,7 +144,6 @@ export function buildPix({ keyType = 'aleatoria', key, name, city, amount, txid,
   return { payload: p + crc16(p), warning: k.warning };
 }
 
-/** Lê um BR Code (TLV). Devolve campos ou null se não for EMV. */
 export function parseEmv(str) {
   const s = String(str || '');
   const read = (text) => {
@@ -194,8 +182,6 @@ export function parseEmv(str) {
   info.txid = add?.['05'] || '';
   return info;
 }
-
-// ---------- outros formatos ----------
 
 export function buildWifi({ ssid, password, security = 'WPA', hidden }) {
   if (!trim(ssid)) throw new Error('Informe o nome da rede (SSID).');
@@ -325,8 +311,6 @@ export function buildCrypto({ coin = 'bitcoin', address, amount, label, message 
   }
   return `${c.scheme}:${a}${query(params)}`;
 }
-
-// ---------- catálogo de tipos ----------
 
 const f = (name, label, extra = {}) => ({ name, label, type: 'text', ...extra });
 
@@ -617,7 +601,6 @@ export const TYPES = [
 
 export const TYPE_BY_ID = Object.fromEntries(TYPES.map((t) => [t.id, t]));
 
-/** Descreve o conteúdo lido de um QR (para o leitor). */
 export function describe(text) {
   const s = String(text || '');
   const pix = parseEmv(s);

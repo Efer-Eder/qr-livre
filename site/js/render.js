@@ -1,7 +1,4 @@
-// Transforma a matriz do QR num SVG com estilo: formato dos pontos, olhos,
-// cores e gradiente, logo no centro e moldura com chamada.
-
-export const M = 10; // unidades SVG por módulo
+export const M = 10;
 
 export const DOT_STYLES = [
   ['square', 'Quadrado'],
@@ -68,7 +65,6 @@ function esc(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 }
 
-// Retângulo com raio individual por canto: [sup.esq, sup.dir, inf.dir, inf.esq].
 function rrect(x, y, w, h, r) {
   const [a, b, c, d] = r.map((v) => Math.min(v, w / 2, h / 2));
   let p = `M${n2(x + a)} ${n2(y)}H${n2(x + w - b)}`;
@@ -100,7 +96,6 @@ function isEye(x, y, n) {
   return (x < 7 && y < 7) || (x >= n - 7 && y < 7) || (x < 7 && y >= n - 7);
 }
 
-// Raios por canto conforme a orientação do olho (o canto voltado ao centro fica reto).
 function eyeCorners(style, R, which) {
   if (style === 'leaf') return which === 'tl' ? [R, 0, R, 0] : which === 'tr' ? [0, R, 0, R] : [0, R, 0, R];
   if (style === 'drop') return which === 'tl' ? [R, R, 0, R] : which === 'tr' ? [R, R, R, 0] : [R, 0, R, R];
@@ -200,7 +195,7 @@ function dotsPath(style, dark, n, ox, oy) {
           break;
         }
         default: {
-          // Quadrado: junta módulos vizinhos da mesma linha num retângulo só.
+
           let run = 1;
           while (on(x + run, y)) run++;
           p += `M${n2(px)} ${n2(py)}h${run * M}v${M}h${-run * M}Z`;
@@ -223,11 +218,6 @@ function fitText(text, maxW, base) {
   return w <= maxW ? base : Math.max(base * 0.45, (base * maxW) / w);
 }
 
-/**
- * @param {{ size: number, modules: boolean[][] }} qr
- * @param {object} style ver DEFAULT_STYLE
- * @param {{ idPrefix?: string }} [opt]
- */
 export function renderSvg(qr, style = DEFAULT_STYLE, opt = {}) {
   const s = { ...DEFAULT_STYLE, ...style, logo: { ...DEFAULT_STYLE.logo, ...style.logo }, frame: { ...DEFAULT_STYLE.frame, ...style.frame } };
   const id = opt.idPrefix || 'q';
@@ -238,7 +228,6 @@ export function renderSvg(qr, style = DEFAULT_STYLE, opt = {}) {
   const frameText = String(fr.text || '').trim();
   const frameStyle = fr.style || 'none';
 
-  // Geometria do quadro inteiro (QR + moldura).
   let W = block;
   let H = block;
   let bx = 0;
@@ -271,7 +260,6 @@ export function renderSvg(qr, style = DEFAULT_STYLE, opt = {}) {
   const qy = by + margin * M;
   const qsize = n * M;
 
-  // Fundo.
   const bgFill = s.transparent ? 'none' : s.bg;
   if (frameStyle === 'label' || frameStyle === 'top') {
     parts.push(`<rect width="${W}" height="${H}" rx="${2 * M}" fill="${esc(fr.color)}"/>`);
@@ -283,7 +271,6 @@ export function renderSvg(qr, style = DEFAULT_STYLE, opt = {}) {
     parts.push(`<rect width="${W}" height="${H}" fill="${esc(s.bg)}"/>`);
   }
 
-  // Cores e gradiente dos pontos.
   let fill = esc(s.fg);
   if (s.gradient === 'linear' || s.gradient === 'radial') {
     const gid = `${id}g`;
@@ -304,7 +291,6 @@ export function renderSvg(qr, style = DEFAULT_STYLE, opt = {}) {
     fill = `url(#${gid})`;
   }
 
-  // Área do logo e módulos removidos atrás dele.
   const logo = s.logo;
   const hasLogo = !!logo.src;
   const dark = qr.modules.map((row) => row.slice());
@@ -344,7 +330,6 @@ export function renderSvg(qr, style = DEFAULT_STYLE, opt = {}) {
     }
   }
 
-  // Remove os olhos da camada de pontos (são desenhados à parte).
   for (let y = 0; y < n; y++) {
     for (let x = 0; x < n; x++) {
       if (isEye(x, y, n)) dark[y][x] = false;
@@ -370,7 +355,6 @@ export function renderSvg(qr, style = DEFAULT_STYLE, opt = {}) {
   parts.push(`<path fill="${frameFill}" fill-rule="evenodd" d="${ef}"/>`);
   parts.push(`<path fill="${ballFill}" d="${eb}"/>`);
 
-  // Logo.
   if (hasLogo && lbox) {
     const { x, y, size, pad } = lbox;
     const outer = size + 2 * pad;
@@ -392,7 +376,6 @@ export function renderSvg(qr, style = DEFAULT_STYLE, opt = {}) {
     );
   }
 
-  // Moldura com texto.
   const font = `font-family="Arial, Helvetica, sans-serif" font-weight="700" text-anchor="middle" dominant-baseline="central"`;
   if (frameText && frameStyle !== 'none') {
     if (frameStyle === 'label' || frameStyle === 'top') {
@@ -457,7 +440,6 @@ export function renderSvg(qr, style = DEFAULT_STYLE, opt = {}) {
   };
 }
 
-// Contraste WCAG entre duas cores hex.
 export function contrast(a, b) {
   const lum = (hex) => {
     const h = String(hex).replace('#', '');
@@ -470,7 +452,6 @@ export function contrast(a, b) {
   return { ratio: (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05), inverted: la > lb };
 }
 
-// Miniaturas das opções de estilo (para os botões da interface).
 const SAMPLE = [
   [1, 1, 0, 1, 0],
   [1, 0, 0, 1, 1],

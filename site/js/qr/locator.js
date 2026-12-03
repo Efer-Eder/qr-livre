@@ -1,13 +1,10 @@
-// Acha um QR code numa imagem (foto, print ou quadro da câmera) e lê.
-// Etapas: tons de cinza, binarização, padrões de localização 1:1:3:1:1,
-// alinhamento (perspectiva) e amostragem da grade.
 import { decodeMatrix } from './decoder.js';
 
 function toGray({ data, width, height }) {
   const g = new Uint8Array(width * height);
   for (let i = 0, j = 0; i < g.length; i++, j += 4) {
     const a = data[j + 3] / 255;
-    // Pixel transparente conta como branco.
+
     const lum = 0.299 * data[j] + 0.587 * data[j + 1] + 0.114 * data[j + 2];
     g[i] = Math.round(lum * a + 255 * (1 - a));
   }
@@ -48,7 +45,6 @@ function binarizeGlobal(gray) {
   return out;
 }
 
-// Limiar local pela média de uma janela (imagem integral), bom para sombra e luz irregular.
 function binarizeLocal(gray, width, height) {
   const W = width + 1;
   const integral = new Float64Array(W * (height + 1));
@@ -89,7 +85,6 @@ function ratioOk(c) {
   );
 }
 
-// Conta as cinco faixas ao longo de uma direção, a partir do centro.
 function crossCheck(bin, width, height, cx, cy, dx, dy, maxCount) {
   const at = (x, y) => (x < 0 || y < 0 || x >= width || y >= height ? -1 : bin[y * width + x]);
   const c = [0, 0, 0, 0, 0];
@@ -134,7 +129,7 @@ function crossCheck(bin, width, height, cx, cy, dx, dy, maxCount) {
     y += dy;
   }
   if (c[4] > maxCount || !ratioOk(c)) return null;
-  // Centro da faixa do meio ao longo da direção.
+
   const back = c[2] / 2;
   return { center: [endStart[0] - dx * back, endStart[1] - dy * back], total: c.reduce((a, b) => a + b, 0) };
 }
@@ -226,8 +221,6 @@ function* triples(finders) {
   for (const o of options.slice(0, 6)) yield o;
 }
 
-// Homografia que leva 4 pontos (coordenadas de módulo) a 4 pontos da imagem.
-// Resolve o sistema linear 8x8 por eliminação de Gauss.
 function quadMapper(src, dst) {
   const A = [];
   for (let i = 0; i < 4; i++) {
@@ -324,14 +317,14 @@ function tryDecode(bin, width, height) {
     }
     for (const d of [dim, dim + 4, dim - 4]) {
       if (d < 21 || d > 177) continue;
-      // Quarto canto previsto pelo paralelogramo.
+
       const brx = tr.x + bl.x - corner.x;
       const bry = tr.y + bl.y - corner.y;
       const src = [3.5, 3.5, d - 3.5, 3.5, d - 3.5, d - 3.5, 3.5, d - 3.5];
       const dst = [corner.x, corner.y, tr.x, tr.y, brx, bry, bl.x, bl.y];
       const candidates = [];
       if (d > 21) {
-        // Ajusta a perspectiva pelo padrão de alinhamento de baixo à direita.
+
         const k = (d - 10) / (d - 7);
         const ex = corner.x + (tr.x - corner.x) * k + (bl.x - corner.x) * k;
         const ey = corner.y + (tr.y - corner.y) * k + (bl.y - corner.y) * k;
@@ -345,7 +338,7 @@ function tryDecode(bin, width, height) {
         const grid = sampleGrid(bin, width, height, d, map);
         const out = decodeMatrix(grid);
         if (out) return out;
-        // Imagem espelhada (algumas câmeras frontais).
+
         const mirrored = grid.map((row, y) => row.map((_, x) => grid[x][y]));
         const out2 = decodeMatrix(mirrored);
         if (out2) return { ...out2, mirrored: true };
@@ -355,9 +348,6 @@ function tryDecode(bin, width, height) {
   return null;
 }
 
-/**
- * @param {{ data: Uint8ClampedArray, width: number, height: number }} image RGBA
- */
 export function readImage(image) {
   const { width, height } = image;
   const gray = toGray(image);

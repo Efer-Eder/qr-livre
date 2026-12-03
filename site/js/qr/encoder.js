@@ -1,4 +1,3 @@
-// Codificador de QR code escrito do zero para o QR Livre.
 import { encodeBlock } from './rs.js';
 import {
   ECC_LEVELS,
@@ -65,7 +64,7 @@ function penalty(m) {
   const lineScore = (get) => {
     let s = 0;
     for (let a = 0; a < size; a++) {
-      // Regra 1: sequências de 5 ou mais módulos iguais.
+
       let run = 1;
       for (let b = 1; b <= size; b++) {
         if (b < size && get(a, b) === get(a, b - 1)) run++;
@@ -74,7 +73,7 @@ function penalty(m) {
           run = 1;
         }
       }
-      // Regra 3: padrão 1:1:3:1:1 com 4 claros de um dos lados.
+
       for (let b = 0; b + 7 <= size; b++) {
         if (
           get(a, b) && !get(a, b + 1) && get(a, b + 2) && get(a, b + 3) &&
@@ -91,7 +90,6 @@ function penalty(m) {
   score += lineScore((a, b) => m[a][b]);
   score += lineScore((a, b) => m[b][a]);
 
-  // Regra 2: blocos 2x2 da mesma cor.
   for (let y = 0; y < size - 1; y++) {
     for (let x = 0; x < size - 1; x++) {
       const c = m[y][x];
@@ -99,7 +97,6 @@ function penalty(m) {
     }
   }
 
-  // Regra 4: proporção de escuros longe de 50%.
   let dark = 0;
   for (const row of m) for (const v of row) if (v) dark++;
   const total = size * size;
@@ -108,14 +105,6 @@ function penalty(m) {
   return score;
 }
 
-/**
- * @param {string} text conteúdo (vai em UTF-8 quando precisa)
- * @param {object} [opts]
- * @param {'L'|'M'|'Q'|'H'} [opts.ecc] nível de correção
- * @param {number} [opts.minVersion]
- * @param {number} [opts.mask] força uma máscara (0 a 7)
- * @param {boolean} [opts.boostEcc] sobe o nível de correção quando não muda a versão
- */
 export function encode(text, opts = {}) {
   let ecc = opts.ecc || 'M';
   if (!ECC_LEVELS.includes(ecc)) throw new Error('Nível de correção inválido: ' + ecc);
@@ -157,7 +146,6 @@ export function encode(text, opts = {}) {
   const data = new Uint8Array(layout.dataCodewords);
   for (let i = 0; i < bb.bits.length; i++) data[i >>> 3] |= bb.bits[i] << (7 - (i & 7));
 
-  // Divide em blocos, calcula a correção e intercala.
   const blocks = [];
   let k = 0;
   for (const len of layout.dataLens) {

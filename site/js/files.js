@@ -1,5 +1,3 @@
-// Arquivos gerados no navegador: PNG, JPG, SVG, PDF e ZIP, sem servidor.
-
 export function svgBlob(svg) {
   return new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n', svg], { type: 'image/svg+xml' });
 }
@@ -20,7 +18,6 @@ export function loadSvgImage(svg) {
   });
 }
 
-/** Desenha o SVG num canvas com a largura pedida (altura proporcional). */
 export async function svgToCanvas(svg, svgW, svgH, width, background) {
   const img = await loadSvgImage(svg);
   const height = Math.round((width * svgH) / svgW);
@@ -54,17 +51,8 @@ export function download(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
 
-// ---------- PDF ----------
-
 const enc = new TextEncoder();
 
-/**
- * PDF de uma página com a imagem JPEG centralizada.
- * @param {Uint8Array} jpeg bytes do JPEG
- * @param {number} pxW largura do JPEG em pixels
- * @param {number} pxH altura do JPEG em pixels
- * @param {{ widthMm: number, page: 'a4'|'fit' }} opt
- */
 export function jpegToPdf(jpeg, pxW, pxH, { widthMm = 50, page = 'a4' } = {}) {
   const pt = (mm) => (mm * 72) / 25.4;
   const imgW = pt(widthMm);
@@ -112,8 +100,6 @@ export function jpegToPdf(jpeg, pxW, pxH, { widthMm = 50, page = 'a4' } = {}) {
   return new Blob(chunks, { type: 'application/pdf' });
 }
 
-// ---------- ZIP (sem compressão) ----------
-
 const CRC_TABLE = (() => {
   const t = new Uint32Array(256);
   for (let n = 0; n < 256; n++) {
@@ -130,7 +116,6 @@ export function crc32(bytes) {
   return (c ^ 0xffffffff) >>> 0;
 }
 
-/** @param {{ name: string, data: Uint8Array }[]} files */
 export function zip(files) {
   const parts = [];
   const central = [];
@@ -145,7 +130,7 @@ export function zip(files) {
     const local = new DataView(new ArrayBuffer(30));
     local.setUint32(0, 0x04034b50, true);
     local.setUint16(4, 20, true);
-    local.setUint16(6, 0x0800, true); // nomes em UTF-8
+    local.setUint16(6, 0x0800, true);
     local.setUint16(8, 0, true);
     local.setUint16(10, dosTime, true);
     local.setUint16(12, dosDate, true);
