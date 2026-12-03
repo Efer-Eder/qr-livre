@@ -61,7 +61,7 @@ code, pre, kbd, .mono { font-family: var(--mono); font-variant-numeric: tabular-
 .wrap-wide { max-width: 1200px; margin: 0 auto; padding: 0 22px; }
 .section { padding: 120px 0; }
 .section.alt { background: var(--surface); }
-.hero { text-align: center; padding: 140px 0 80px; }
+.hero { text-align: center; padding: 140px 22px 80px; }
 .hero .t-lead { max-width: 680px; margin: 20px auto 0; }
 .actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 32px; }
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }

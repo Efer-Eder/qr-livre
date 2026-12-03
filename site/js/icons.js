@@ -1,4 +1,3 @@
-// Ícones próprios do QR Livre: traço de 1.75 numa grade de 24 (o traço vem do CSS, svg.i).
 const P = {
   link: '<path d="M10 14a4 4 0 0 0 5.66 0l3.53-3.53a4 4 0 0 0-5.66-5.66L12 6.34"/><path d="M14 10a4 4 0 0 0-5.66 0l-3.53 3.53a4 4 0 0 0 5.66 5.66L12 17.66"/>',
   pix: '<path d="M12 3.5 20.5 12 12 20.5 3.5 12Z"/><path d="M8.5 9.2 12 12.7l3.5-3.5"/><path d="M8.5 14.8 12 11.3l3.5 3.5"/>',

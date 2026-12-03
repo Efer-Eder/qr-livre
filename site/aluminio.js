@@ -188,7 +188,9 @@
         var d = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
         zoomEm(s * Math.exp(-d * (e.ctrlKey ? 0.01 : 0.0018)), e.clientX, e.clientY, true);
       }, { passive: false });
-      img.addEventListener("dblclick", function (e) {
+      ov.addEventListener("dblclick", function (e) {
+        var r = img.getBoundingClientRect();
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
         if (s > 1.01) { s = 1; x = 0; y = 0; aplicar(); } else zoomEm(2.5, e.clientX, e.clientY);
       });
       ov.addEventListener("pointerdown", baixo);

@@ -1,7 +1,3 @@
-// Conferência de leitura: desenha o QR com o estilo escolhido e tenta ler
-// de dois jeitos. (1) Amostragem nos centros dos módulos + Reed-Solomon,
-// para medir a folga da correção de erros. (2) O leitor completo, que acha
-// o QR na imagem sozinho, como faria a câmera de um celular.
 import { decodeMatrix } from './qr/decoder.js';
 import { readImage } from './qr/locator.js';
 import { svgToCanvas } from './files.js';
@@ -31,15 +27,11 @@ function otsuValues(values) {
   return threshold;
 }
 
-/**
- * @param {ReturnType<import('./render.js').renderSvg>} r
- * @param {string} expected texto que deveria sair
- */
 export async function verify(r, expected) {
   const pxPerModule = 6;
   const scale = pxPerModule / M;
   const width = Math.round(r.width * scale);
-  // Fundo transparente é conferido sobre branco (como na maioria das impressões).
+
   const canvas = await svgToCanvas(r.svg, r.width, r.height, width, '#ffffff');
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
   const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
@@ -78,7 +70,6 @@ export async function verify(r, expected) {
   let margin = 0;
   if (sampledOk) margin = sampled.perBlockCapacity ? 1 - sampled.worstBlockErrors / sampled.perBlockCapacity : 0;
 
-  // Leitura "de verdade": o leitor completo, numa imagem menor.
   let full = null;
   try {
     const small = await svgToCanvas(r.svg, r.width, r.height, Math.min(720, Math.max(320, n * 5 + 80)), '#ffffff');

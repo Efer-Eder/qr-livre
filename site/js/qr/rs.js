@@ -1,6 +1,3 @@
-// Aritmética em GF(256) e códigos Reed-Solomon do QR code.
-// Polinômio primitivo x^8 + x^4 + x^3 + x^2 + 1 (0x11D), gerador alfa = 2.
-
 const EXP = new Uint8Array(512);
 const LOG = new Uint8Array(256);
 {
@@ -31,8 +28,6 @@ export function pow2(e) {
 
 const generatorCache = new Map();
 
-// Coeficientes do polinômio gerador de grau n (sem o termo líder 1),
-// do maior grau para o menor: prod (x - alfa^i), i = 0..n-1.
 export function generator(n) {
   if (generatorCache.has(n)) return generatorCache.get(n);
   const g = new Uint8Array(n);
@@ -49,7 +44,6 @@ export function generator(n) {
   return g;
 }
 
-// Resto da divisão de data(x) * x^n pelo gerador: os bytes de correção.
 export function encodeBlock(data, n) {
   const g = generator(n);
   const rem = new Uint8Array(n);
@@ -62,17 +56,10 @@ export function encodeBlock(data, n) {
   return rem;
 }
 
-/**
- * Corrige um bloco (dados + correção, maior grau primeiro).
- * Devolve { data, errors } ou null se houver mais erros do que o código aguenta.
- * @param {ArrayLike<number>} block
- * @param {number} nsym quantidade de bytes de correção
- */
 export function decodeBlock(block, nsym) {
   const msg = Uint8Array.from(block);
   const n = msg.length;
 
-  // Síndromes S_j = r(alfa^j), j = 0..nsym-1.
   const S = new Uint8Array(nsym);
   let clean = true;
   for (let j = 0; j < nsym; j++) {
@@ -84,7 +71,6 @@ export function decodeBlock(block, nsym) {
   }
   if (clean) return { data: msg.subarray(0, n - nsym), errors: 0 };
 
-  // Berlekamp-Massey: localizador de erros Lambda(x), menor grau primeiro.
   let C = [1];
   let B = [1];
   let L = 0;
@@ -114,7 +100,6 @@ export function decodeBlock(block, nsym) {
   while (C.length > 1 && C[C.length - 1] === 0) C.pop();
   if (C.length - 1 !== L || 2 * L > nsym) return null;
 
-  // Chien: posições onde Lambda(X^-1) = 0, com X = alfa^p e p = n-1-índice.
   const positions = [];
   const X = [];
   for (let idx = 0; idx < n; idx++) {
@@ -129,13 +114,11 @@ export function decodeBlock(block, nsym) {
   }
   if (positions.length !== L) return null;
 
-  // Omega(x) = S(x) * Lambda(x) mod x^nsym.
   const omega = new Uint8Array(nsym);
   for (let i = 0; i < nsym; i++) {
     for (let j = 0; j < C.length && i + j < nsym; j++) omega[i + j] ^= mul(S[i], C[j]);
   }
 
-  // Forney (primeira raiz alfa^0): e_k = Omega(X_k^-1) / prod_{j!=k} (1 + X_j X_k^-1).
   for (let k = 0; k < X.length; k++) {
     const xinv = div(1, X[k]);
     let num = 0;
@@ -146,7 +129,6 @@ export function decodeBlock(block, nsym) {
     msg[positions[k]] ^= div(num, den);
   }
 
-  // Confere: depois da correção as síndromes precisam zerar.
   for (let j = 0; j < nsym; j++) {
     const a = pow2(j);
     let y = 0;

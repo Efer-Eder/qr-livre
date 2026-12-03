@@ -15,9 +15,7 @@ import { verify } from './check.js';
 import { hydrateIcons, icon } from './icons.js';
 import { canvasBlob, download, jpegToPdf, safeFilename, svgBlob, svgToCanvas, zip } from './files.js';
 
-const $ = (id) => document.getElementById(id);
-
-// ---------- armazenamento local (só visual, nunca conteúdo) ----------
+const $ = (id) => document.getElementById(id);
 
 const store = {
   get(key, fallback) {
@@ -32,7 +30,6 @@ const store = {
     try {
       localStorage.setItem('qrlivre:' + key, JSON.stringify(value));
     } catch {
-      /* armazenamento cheio ou bloqueado: segue sem salvar */
     }
   },
 };
@@ -58,9 +55,7 @@ function el(tag, attrs = {}, ...children) {
   }
   for (const c of children.flat()) if (c != null) node.append(c.nodeType ? c : document.createTextNode(String(c)));
   return node;
-}
-
-// O Ponto (mascote do site) reage a estes eventos. Sem o Ponto carregado, nada acontece.
+}
 function ponto(tipo, titulo, texto) {
   document.dispatchEvent(new CustomEvent('ponto:evento', { detail: { tipo, titulo, texto } }));
 }
@@ -72,9 +67,7 @@ function toast(msg) {
   t.hidden = false;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => (t.hidden = true), 3200);
-}
-
-// ---------- estado ----------
+}
 
 const params = new URLSearchParams(location.search);
 const state = {
@@ -86,19 +79,16 @@ const state = {
 };
 if (!TYPE_BY_ID[state.type]) state.type = 'url';
 
-let current = null; // { r, payload, qr }
+let current = null;
 let renderToken = 0;
 
 function saveStyle() {
-  const s = state.style;
-  // Logo grande demais não vai para o localStorage.
+  const s = state.style;
   const keepLogo = (s.logo.src || '').length < 400000;
   store.set('style', keepLogo ? s : { ...s, logo: { ...s.logo, src: '' } });
   store.set('ecc', state.ecc);
   store.set('boost', state.boostEcc);
-}
-
-// ---------- tipos e formulário ----------
+}
 
 function renderTypes() {
   const box = $('types');
@@ -252,9 +242,7 @@ function refreshVisibility() {
 
 function isEmpty(t, v) {
   return t.fields.filter((f) => f.type !== 'select' && f.type !== 'checkbox').every((f) => !String(v[f.name] ?? '').trim());
-}
-
-// ---------- prévia ----------
+}
 
 let updateTimer = 0;
 function scheduleUpdate() {
@@ -349,9 +337,7 @@ function update() {
     .catch(() => {
       if (token === renderToken) setStatus('warn', 'Não deu para conferir a leitura neste navegador. Teste com a câmera do celular.');
     });
-}
-
-// Avisa o Ponto quando o QR muda de conteúdo e a pessoa para de mexer (não a cada tecla).
+}
 let announceTimer = 0;
 let announceSeen = '';
 let interacted = false;
@@ -407,9 +393,7 @@ function reportCheck(res, qr) {
   const full = [msg, ...notes].join(' ');
   setStatus(kind, full);
   if (current) announceGenerated(kind, current.payload, full);
-}
-
-// ---------- estilo ----------
+}
 
 const PRESETS = [
   ['Clássico', { dots: 'square', eyeFrame: 'square', eyeBall: 'square', fg: '#000000', gradient: 'none', bg: '#ffffff', eyeFrameColor: '', eyeBallColor: '', frame: { style: 'none' } }],
@@ -635,9 +619,7 @@ function bindStyleControls() {
     store.set('saved', list.slice(0, 12));
     renderSaved();
     toast('Estilo salvo neste navegador.');
-  });
-
-  // Abas.
+  });
   const tabs = [...document.querySelectorAll('[role="tab"]')];
   const select = (tab) => {
     for (const t of tabs) {
@@ -657,9 +639,7 @@ function bindStyleControls() {
       next.focus();
     });
   });
-}
-
-// ---------- logo ----------
+}
 
 function useLogo(src) {
   const firstLogo = !state.style.logo.src;
@@ -683,8 +663,7 @@ async function readLogoFile(file) {
     fr.onerror = rej;
     fr.readAsDataURL(file);
   });
-  if (file.type === 'image/svg+xml') return useLogo(dataUrl);
-  // Reduz imagens grandes para no máximo 600 px (mantém o SVG leve).
+  if (file.type === 'image/svg+xml') return useLogo(dataUrl);
   const img = new Image();
   img.src = dataUrl;
   await img.decode();
@@ -739,9 +718,7 @@ function bindDrop(zone, input, onFile) {
     zone.classList.remove('over');
     onFile(e.dataTransfer.files[0]);
   });
-}
-
-// ---------- downloads ----------
+}
 
 function baseName() {
   const d = new Date();
@@ -821,9 +798,7 @@ function bindDownloads() {
       toast('Não deu para copiar. Selecione o texto e copie.');
     }
   });
-}
-
-// ---------- leitor ----------
+}
 
 function imageDataFrom(source, w, h, max) {
   const k = Math.min(1, max / Math.max(w, h));
@@ -1046,9 +1021,7 @@ function bindReader() {
     readFromImage(item.getAsFile());
     document.getElementById('ler').scrollIntoView();
   });
-}
-
-// ---------- lote ----------
+}
 
 function batchLines() {
   return $('batchText')
@@ -1155,9 +1128,7 @@ function bindBatch() {
   });
   bindDrop($('batchFile').closest('label'), $('batchFile'), loadBatchFile);
   $('batchGo').addEventListener('click', runBatch);
-}
-
-// ---------- GitHub ----------
+}
 
 async function loadGithub() {
   try {
@@ -1170,9 +1141,7 @@ async function loadGithub() {
   } catch {
     for (const id of ['ghStars', 'ghForks', 'ghPush']) $(id).textContent = 'indisponível';
   }
-}
-
-// ---------- início ----------
+}
 
 function init() {
   hydrateIcons();
