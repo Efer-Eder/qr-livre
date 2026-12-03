@@ -1,0 +1,21 @@
+# Sistema operacional
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editores
+.vscode/
+.idea/
+*.swp
+
+# Segredos e ambiente
+.env
+.env.*
+
+# Logs e temporários
+*.log
+node_modules/
+tmp/
+
+# Configuração local do editor
+.claude/

@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <title>QR Livre · gerador de QR code grátis · efer.online</title>
+    <meta
+      name="description"
+      content="Gerador de QR code grátis e open source: link, Pix, Wi-Fi, WhatsApp, contato, evento e mais, com logo, cores e moldura. Sem cadastro, sem marca d'água e sem prazo de validade. Tudo no navegador."
+    />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0b0c0e" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="QR Livre: gerador de QR code grátis" />
+    <meta
+      property="og:description"
+      content="Link, Pix, Wi-Fi, WhatsApp, contato e mais, com logo e cores. Sem cadastro, sem marca d'água, sem prazo de validade. Open source."
+    />
+    <meta property="og:url" content="https://efer.online/projeto/qr-livre/" />
+    <meta property="og:locale" content="pt_BR" />
+    <link rel="canonical" href="https://efer.online/projeto/qr-livre/" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap"
+    />
+    <link rel="stylesheet" href="app.css?v=1" />
+    <script type="module" src="js/app.js?v=1"></script>
+  </head>
+  <body>
+    <a class="skip" href="#gerar">Pular para o gerador</a>
+
+    <header class="nav">
+      <div class="wrap">
+        <a class="brand" href="/" aria-label="efer.online, página inicial"><span class="mark">e</span>efer.online</a>
+        <span class="crumb">/ <b>QR Livre</b></span>
+        <nav class="nav-links" aria-label="Seções">
+          <a href="#gerar">Gerar</a>
+          <a href="#ler">Ler e conferir</a>
+          <a href="#lote">Em lote</a>
+          <a href="#gratis">Por que é grátis</a>
+          <a class="icon-btn" href="https://github.com/Efer-Eder/qr-livre" aria-label="Código no GitHub" data-icon="github"></a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero wrap" aria-labelledby="titulo">
+        <p class="eyebrow mono">open source · MIT · sem cadastro</p>
+        <h1 id="titulo">Gerador de QR code grátis. Sem cadastro, sem marca d'água e sem prazo de validade.</h1>
+        <p class="lead">
+          Link, Pix, Wi-Fi, WhatsApp, contato, evento e mais 8 tipos, com logo, cores, gradiente e moldura. Tudo acontece
+          no seu navegador: o conteúdo do QR não passa por servidor nenhum.
+        </p>
+        <ul class="facts" aria-label="Destaques">
+          <li><span data-icon="grid"></span>14 tipos de conteúdo</li>
+          <li><span data-icon="download"></span>PNG, SVG, JPG e PDF</li>
+          <li><span data-icon="shield"></span>Leitura conferida a cada mudança</li>
+          <li><span data-icon="infinity"></span>QR estático, nunca expira</li>
+        </ul>
+      </section>
+
+      <section id="gerar" class="wrap app" aria-label="Gerador">
+        <div class="editor">
+          <div class="panel">
+            <div class="panel-head">
+              <span class="step mono">1</span>
+              <h2>O que vai no QR</h2>
+            </div>
+            <div class="types" id="types" role="radiogroup" aria-label="Tipo de conteúdo"></div>
+            <p class="type-hint" id="typeHint"></p>
+            <form id="fields" class="fields" autocomplete="off" novalidate></form>
+            <p class="form-error" id="formError" role="alert" hidden></p>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <span class="step mono">2</span>
+              <h2>Visual</h2>
+            </div>
+            <div class="tabs" role="tablist" aria-label="Opções de visual">
+              <button role="tab" aria-selected="true" aria-controls="tab-modelos" id="t-modelos">Modelos</button>
+              <button role="tab" aria-selected="false" aria-controls="tab-pontos" id="t-pontos">Pontos</button>
+              <button role="tab" aria-selected="false" aria-controls="tab-olhos" id="t-olhos">Olhos</button>
+              <button role="tab" aria-selected="false" aria-controls="tab-cores" id="t-cores">Cores</button>
+              <button role="tab" aria-selected="false" aria-controls="tab-logo" id="t-logo">Logo</button>
+              <button role="tab" aria-selected="false" aria-controls="tab-moldura" id="t-moldura">Moldura</button>
+              <button role="tab" aria-selected="false" aria-controls="tab-avancado" id="t-avancado">Avançado</button>
+            </div>
+
+            <div class="tabpanel" role="tabpanel" id="tab-modelos" aria-labelledby="t-modelos">
+              <div class="swatches presets" id="presets"></div>
+              <div class="saved">
+                <div class="row-between">
+                  <h3>Meus estilos</h3>
+                  <button class="btn sm secondary" type="button" id="saveStyle"><span data-icon="check"></span>Salvar estilo atual</button>
+                </div>
+                <div class="swatches" id="savedStyles"></div>
+                <p class="muted small" id="savedEmpty">Os estilos salvos ficam só neste navegador.</p>
+              </div>
+            </div>
+
+            <div class="tabpanel" role="tabpanel" id="tab-pontos" aria-labelledby="t-pontos" hidden>
+              <div class="swatches" id="dotStyles"></div>
+            </div>
+
+            <div class="tabpanel" role="tabpanel" id="tab-olhos" aria-labelledby="t-olhos" hidden>
+              <h3>Moldura do olho</h3>
+              <div class="swatches" id="eyeFrameStyles"></div>
+              <h3>Centro do olho</h3>
+              <div class="swatches" id="eyeBallStyles"></div>
+            </div>
+
+            <div class="tabpanel" role="tabpanel" id="tab-cores" aria-labelledby="t-cores" hidden>
+              <div class="grid2">
+                <label class="field">
+                  <span>Preenchimento</span>
+                  <select id="gradient">
+                    <option value="none">Cor sólida</option>
+                    <option value="linear">Gradiente linear</option>
+                    <option value="radial">Gradiente radial</option>
+                  </select>
+                </label>
+                <label class="field color">
+                  <span>Cor dos pontos</span>
+                  <span class="colorpick"><input type="color" id="fg" /><input type="text" id="fgHex" maxlength="7" spellcheck="false" aria-label="Cor dos pontos em hexadecimal" /></span>
+                </label>
+                <label class="field color" data-show="gradient">
+                  <span>Segunda cor</span>
+                  <span class="colorpick"><input type="color" id="fg2" /><input type="text" id="fg2Hex" maxlength="7" spellcheck="false" aria-label="Segunda cor em hexadecimal" /></span>
+                </label>
+                <label class="field" data-show="linear">
+                  <span>Ângulo <output id="angleOut" class="mono"></output></span>
+                  <input type="range" id="angle" min="0" max="360" step="15" />
+                </label>
+              </div>
+              <div class="grid2">
+                <label class="field color">
+                  <span><input type="checkbox" id="eyeFrameOwn" /> Cor própria na moldura do olho</span>
+                  <span class="colorpick"><input type="color" id="eyeFrameColor" /></span>
+                </label>
+                <label class="field color">
+                  <span><input type="checkbox" id="eyeBallOwn" /> Cor própria no centro do olho</span>
+                  <span class="colorpick"><input type="color" id="eyeBallColor" /></span>
+                </label>
+                <label class="field color">
+                  <span>Fundo</span>
+                  <span class="colorpick"><input type="color" id="bg" /><input type="text" id="bgHex" maxlength="7" spellcheck="false" aria-label="Cor do fundo em hexadecimal" /></span>
+                </label>
+                <label class="check">
+                  <input type="checkbox" id="transparent" />
+                  <span>Fundo transparente (PNG e SVG)</span>
+                </label>
+              </div>
+              <button class="btn sm ghost" type="button" id="swapColors"><span data-icon="refresh"></span>Trocar cor dos pontos e do fundo</button>
+            </div>
+
+            <div class="tabpanel" role="tabpanel" id="tab-logo" aria-labelledby="t-logo" hidden>
+              <div class="logo-row">
+                <label class="drop" id="logoDrop">
+                  <input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" />
+                  <span data-icon="upload"></span>
+                  <span><b>Enviar logo</b><br /><span class="muted small">PNG, JPG, WEBP ou SVG. Fica só no seu navegador.</span></span>
+                </label>
+                <div class="logo-current" id="logoCurrent" hidden>
+                  <img id="logoThumb" alt="Logo escolhido" />
+                  <button class="btn sm ghost" type="button" id="logoRemove"><span data-icon="trash"></span>Remover</button>
+                </div>
+              </div>
+              <h3>Ou um ícone pronto</h3>
+              <div class="swatches icons-logo" id="iconLogos"></div>
+              <div class="grid2" id="logoOptions">
+                <label class="field">
+                  <span>Tamanho <output id="logoSizeOut" class="mono"></output></span>
+                  <input type="range" id="logoSize" min="0.1" max="0.34" step="0.02" />
+                </label>
+                <label class="field">
+                  <span>Espaço em volta <output id="logoPadOut" class="mono"></output></span>
+                  <input type="range" id="logoPad" min="0" max="3" step="0.5" />
+                </label>
+                <label class="field">
+                  <span>Formato</span>
+                  <select id="logoShape">
+                    <option value="rounded">Arredondado</option>
+                    <option value="square">Quadrado</option>
+                    <option value="circle">Círculo</option>
+                  </select>
+                </label>
+                <label class="field color">
+                  <span><input type="checkbox" id="logoBgOn" /> Fundo atrás do logo</span>
+                  <span class="colorpick"><input type="color" id="logoBg" /></span>
+                </label>
+                <label class="check">
+                  <input type="checkbox" id="excavate" />
+                  <span>Tirar os pontos que ficam atrás do logo</span>
+                </label>
+              </div>
+              <p class="muted small">Com logo, a correção sobe para H (30%) automaticamente. A conferência de leitura ao lado mostra se ainda sobra folga.</p>
+            </div>
+
+            <div class="tabpanel" role="tabpanel" id="tab-moldura" aria-labelledby="t-moldura" hidden>
+              <div class="swatches" id="frameStyles"></div>
+              <div class="grid2">
+                <label class="field">
+                  <span>Texto</span>
+                  <input type="text" id="frameText" maxlength="32" />
+                </label>
+                <div class="chips" id="frameTexts"></div>
+                <label class="field color">
+                  <span>Cor da moldura</span>
+                  <span class="colorpick"><input type="color" id="frameColor" /></span>
+                </label>
+                <label class="field color">
+                  <span>Cor do texto</span>
+                  <span class="colorpick"><input type="color" id="frameTextColor" /></span>
+                </label>
+              </div>
+            </div>
+
+            <div class="tabpanel" role="tabpanel" id="tab-avancado" aria-labelledby="t-avancado" hidden>
+              <div class="grid2">
+                <label class="field">
+                  <span>Correção de erros</span>
+                  <select id="ecc">
+                    <option value="L">L: recupera 7% (QR menor)</option>
+                    <option value="M">M: recupera 15% (padrão)</option>
+                    <option value="Q">Q: recupera 25%</option>
+                    <option value="H">H: recupera 30% (para logo)</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Margem branca <output id="marginOut" class="mono"></output></span>
+                  <input type="range" id="margin" min="0" max="8" step="1" />
+                </label>
+                <label class="check">
+                  <input type="checkbox" id="boostEcc" />
+                  <span>Subir a correção quando isso não aumenta o QR</span>
+                </label>
+              </div>
+              <p class="muted small">
+                A norma pede 4 módulos de margem. Menos que 2 costuma atrapalhar a leitura quando o QR fica perto de outras
+                coisas impressas.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <aside class="preview" aria-label="Prévia e download">
+          <div class="preview-card">
+            <div class="stage" id="stage" aria-live="off">
+              <div class="qr-holder" id="qrHolder"></div>
+            </div>
+            <div class="check-status" id="checkStatus" role="status" aria-live="polite">
+              <span class="dot"></span><span class="msg">Preparando...</span>
+            </div>
+            <dl class="meta mono" id="meta"></dl>
+
+            <div class="actions">
+              <div class="split">
+                <button class="btn primary" type="button" id="dlPng"><span data-icon="download"></span>Baixar PNG</button>
+                <select id="pngSize" aria-label="Tamanho do PNG">
+                  <option value="512">512 px</option>
+                  <option value="1024" selected>1024 px</option>
+                  <option value="2048">2048 px</option>
+                  <option value="4096">4096 px</option>
+                </select>
+              </div>
+              <div class="actions-row">
+                <button class="btn secondary" type="button" id="dlSvg">SVG</button>
+                <button class="btn secondary" type="button" id="dlJpg">JPG</button>
+                <button class="btn secondary" type="button" id="dlPdf">PDF</button>
+                <button class="btn secondary" type="button" id="copyImg" title="Copiar imagem"><span data-icon="copy"></span><span class="sr">Copiar imagem</span></button>
+              </div>
+              <label class="pdf-size field inline">
+                <span>Largura no PDF (A4)</span>
+                <select id="pdfWidth">
+                  <option value="30">3 cm</option>
+                  <option value="50" selected>5 cm</option>
+                  <option value="80">8 cm</option>
+                  <option value="120">12 cm</option>
+                  <option value="170">17 cm</option>
+                </select>
+              </label>
+            </div>
+
+            <details class="payload" id="payloadBox">
+              <summary><span id="payloadLabel">Conteúdo do QR</span> <span class="mono muted" id="payloadCount"></span></summary>
+              <pre id="payload" class="mono"></pre>
+              <button class="btn sm secondary" type="button" id="copyPayload"><span data-icon="copy"></span>Copiar texto</button>
+            </details>
+            <p class="muted small tip">Antes de imprimir em quantidade, teste com a câmera de dois celulares diferentes.</p>
+          </div>
+        </aside>
+      </section>
+
+      <section id="ler" class="wrap section" aria-labelledby="ler-t">
+        <div class="section-head">
+          <p class="eyebrow mono">leitor</p>
+          <h2 id="ler-t">Ler e conferir um QR code</h2>
+          <p class="sub">
+            Envie uma foto ou print, cole uma imagem (Ctrl+V) ou use a câmera. Serve para conferir um Pix antes de pagar:
+            mostra quem recebe, o valor e se o código foi alterado depois de gerado.
+          </p>
+        </div>
+        <div class="reader">
+          <div class="reader-input">
+            <label class="drop big" id="readDrop">
+              <input type="file" id="readFile" accept="image/*" />
+              <span data-icon="image"></span>
+              <span><b>Escolher imagem</b><br /><span class="muted small">ou arraste aqui, ou cole com Ctrl+V</span></span>
+            </label>
+            <div class="row">
+              <button class="btn secondary" type="button" id="camBtn"><span data-icon="camera"></span>Usar a câmera</button>
+              <button class="btn ghost" type="button" id="camStop" hidden><span data-icon="x"></span>Parar</button>
+            </div>
+            <div class="cam" id="camBox" hidden>
+              <video id="camVideo" playsinline muted></video>
+              <span class="cam-guide" aria-hidden="true"></span>
+            </div>
+          </div>
+          <div class="reader-out" id="readOut" aria-live="polite">
+            <p class="muted">O resultado aparece aqui. Nada é enviado para servidor: a leitura roda no seu navegador.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="lote" class="wrap section" aria-labelledby="lote-t">
+        <div class="section-head">
+          <p class="eyebrow mono">em lote</p>
+          <h2 id="lote-t">Vários QR codes de uma vez</h2>
+          <p class="sub">
+            Um conteúdo por linha. Para dar nome aos arquivos, cole duas colunas de uma planilha: nome na primeira, conteúdo
+            na segunda. Todos saem com o visual escolhido acima, num arquivo ZIP.
+          </p>
+        </div>
+        <div class="batch">
+          <label class="field">
+            <span>Conteúdos <output class="mono" id="batchCount"></output></span>
+            <textarea id="batchText" rows="8" spellcheck="false" placeholder="https://efer.online&#10;mesa-01	https://exemplo.com/cardapio?mesa=1&#10;mesa-02	https://exemplo.com/cardapio?mesa=2"></textarea>
+          </label>
+          <div class="batch-side">
+            <label class="drop">
+              <input type="file" id="batchFile" accept=".csv,.txt,.tsv,text/csv,text/plain" />
+              <span data-icon="upload"></span>
+              <span><b>Abrir CSV ou TXT</b><br /><span class="muted small">nome;conteúdo ou só conteúdo</span></span>
+            </label>
+            <label class="field">
+              <span>Formato</span>
+              <select id="batchFormat">
+                <option value="png">PNG</option>
+                <option value="svg">SVG</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Tamanho do PNG</span>
+              <select id="batchSize">
+                <option value="512">512 px</option>
+                <option value="1024" selected>1024 px</option>
+                <option value="2048">2048 px</option>
+              </select>
+            </label>
+            <button class="btn primary" type="button" id="batchGo"><span data-icon="layers"></span>Gerar ZIP</button>
+            <p class="muted small" id="batchStatus" role="status"></p>
+          </div>
+        </div>
+      </section>
+
+      <section id="gratis" class="wrap section" aria-labelledby="gratis-t">
+        <div class="section-head">
+          <p class="eyebrow mono">sem pegadinha</p>
+          <h2 id="gratis-t">Por que é grátis de verdade</h2>
+          <p class="sub">
+            Muito gerador "grátis" entrega um QR dinâmico: o QR aponta para o servidor da empresa, que redireciona para o
+            seu link. Quando o teste acaba ou o limite de leituras estoura, o QR impresso para de funcionar. Aqui o conteúdo
+            vai dentro do próprio QR. Não há servidor no meio, então não há o que desligar.
+          </p>
+        </div>
+        <div class="table-wrap">
+          <table class="compare">
+            <thead>
+              <tr>
+                <th scope="col"></th>
+                <th scope="col">Comum nos geradores freemium</th>
+                <th scope="col">QR Livre</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Cadastro</th><td>Pedido para baixar ou para usar o design</td><td>Nenhum</td></tr>
+              <tr><th scope="row">Validade</th><td>QR dinâmico que para depois do teste ou de um limite de leituras</td><td>Estático: funciona enquanto existir</td></tr>
+              <tr><th scope="row">Marca d'água e anúncio</th><td>Anúncio ou página da empresa antes do destino</td><td>Nenhum</td></tr>
+              <tr><th scope="row">SVG, PDF e alta resolução</th><td>Muitas vezes só no plano pago</td><td>Tudo liberado</td></tr>
+              <tr><th scope="row">Logo, cores e moldura</th><td>Parte do design fica no plano pago</td><td>Tudo liberado</td></tr>
+              <tr><th scope="row">Geração em lote</th><td>Plano pago</td><td>Liberada, em ZIP</td></tr>
+              <tr><th scope="row">Seus dados</th><td>Ficam no servidor da empresa</td><td>Não saem do navegador</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="honest">
+          <h3><span data-icon="eyeoff"></span>O que o QR Livre não faz, de propósito</h3>
+          <p>
+            Não tem QR editável depois de impresso nem contagem de leituras. As duas coisas exigem um servidor no meio do
+            caminho guardando quem leu e quando. Se você precisa medir campanha, dá para usar os campos UTM do tipo Link: o
+            seu próprio analytics conta as visitas.
+          </p>
+        </div>
+      </section>
+
+      <section id="perguntas" class="wrap section" aria-labelledby="perg-t">
+        <div class="section-head">
+          <p class="eyebrow mono">perguntas</p>
+          <h2 id="perg-t">Perguntas frequentes</h2>
+        </div>
+        <div class="faq">
+          <details>
+            <summary>O QR code gerado aqui expira?</summary>
+            <p>Não. O conteúdo fica gravado no próprio desenho do QR. Ele funciona enquanto o destino existir (o site, a chave Pix, a rede Wi-Fi).</p>
+          </details>
+          <details>
+            <summary>O QR do Pix serve em qualquer banco?</summary>
+            <p>
+              Sim. É o BR Code estático do padrão do Banco Central, o mesmo do "Pix copia e cola". Pode ter valor fixo ou deixar
+              quem paga digitar. O código de verificação (CRC) é calculado aqui e conferido na hora.
+            </p>
+          </details>
+          <details>
+            <summary>Posso usar em material comercial e impressão?</summary>
+            <p>Pode, sem crédito e sem custo. Para impressão, prefira SVG ou PDF e deixe o QR com pelo menos 2 cm de lado (3 cm se tiver logo).</p>
+          </details>
+          <details>
+            <summary>O que é a conferência de leitura?</summary>
+            <p>
+              A cada mudança, a página desenha o QR com o seu visual e tenta ler de volta com um leitor próprio, medindo quanto
+              da correção de erros ainda sobra. Logo grande, pouco contraste ou cor invertida aparecem ali antes de você
+              imprimir. Mesmo assim, teste com a câmera do celular.
+            </p>
+          </details>
+          <details>
+            <summary>Meu logo ou minha senha de Wi-Fi vão para algum servidor?</summary>
+            <p>
+              Não. Gerar, ler e montar o ZIP roda no seu navegador. A página não tem analytics nem cookies. O que fica salvo
+              (só no seu navegador) é o visual que você escolheu, nunca o conteúdo.
+            </p>
+          </details>
+          <details>
+            <summary>Qual a diferença entre vCard e MeCard?</summary>
+            <p>vCard guarda mais campos (cargo, telefone fixo, endereço completo). MeCard é mais curto e gera um QR menor, bom para cartão de visita pequeno.</p>
+          </details>
+          <details>
+            <summary>Por que meu QR ficou cheio de pontinhos?</summary>
+            <p>Quanto mais texto, mais módulos. Encurte o link, use MeCard no lugar de vCard, ou baixe a correção para M ou L quando não houver logo.</p>
+          </details>
+        </div>
+      </section>
+
+      <section id="codigo" class="wrap section" aria-labelledby="codigo-t">
+        <div class="oss">
+          <div>
+            <p class="eyebrow mono">código aberto</p>
+            <h2 id="codigo-t">Feito do zero, sem dependências</h2>
+            <p class="sub">
+              O codificador do QR, a correção de erros Reed-Solomon, o leitor de imagem, o PDF e o ZIP são escritos à mão em
+              JavaScript puro, com testes. Licença MIT: copie, estude, rode no seu servidor.
+            </p>
+            <div class="row">
+              <a class="btn primary" href="https://github.com/Efer-Eder/qr-livre"><span data-icon="github"></span>Ver no GitHub</a>
+              <a class="btn secondary" href="https://github.com/Efer-Eder/qr-livre/issues"><span data-icon="out"></span>Sugerir um tipo novo</a>
+            </div>
+          </div>
+          <dl class="gh mono" id="ghCard" aria-label="Repositório no GitHub">
+            <div><dt>repositório</dt><dd>Efer-Eder/qr-livre</dd></div>
+            <div><dt>estrelas</dt><dd id="ghStars">...</dd></div>
+            <div><dt>forks</dt><dd id="ghForks">...</dd></div>
+            <div><dt>último push</dt><dd id="ghPush">...</dd></div>
+          </dl>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <div class="wrap">
+        <span><a class="brand" href="/"><span class="mark">e</span>efer.online</a></span>
+        <span class="muted">© <span id="year">2026</span> Efer Eder · QR Livre, MIT</span>
+        <span class="foot-links"><a href="https://github.com/Efer-Eder/qr-livre">GitHub</a><a href="/">Outros projetos</a></span>
+      </div>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+    <noscript><p class="noscript">O gerador precisa de JavaScript ligado. Nada é enviado para servidor.</p></noscript>
+  </body>
+</html>

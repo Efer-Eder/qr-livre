@@ -1,0 +1,17 @@
+{
+  "name": "qr-livre",
+  "version": "1.0.0",
+  "description": "Gerador de QR code grátis e open source, 100% no navegador e sem dependências.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "repository": "github:Efer-Eder/qr-livre",
+  "homepage": "https://efer.online/projeto/qr-livre/",
+  "scripts": {
+    "test": "node --test \"test/*.test.mjs\"",
+    "dev": "python -m http.server 5178 --directory site"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
