@@ -45,7 +45,7 @@ body {
 a { color: var(--blue); text-decoration: none; }
 a:hover { text-decoration: underline; }
 code, pre, kbd, .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
-:focus-visible { outline: 2px solid rgb(0 102 204 / 0.55); outline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--blue, #0066cc); outline-offset: 3px; }
 .skip { position: absolute; left: -999px; top: 8px; z-index: 100; }
 .skip:focus { left: 12px; }
 
