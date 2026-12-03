@@ -60,6 +60,11 @@ function el(tag, attrs = {}, ...children) {
   return node;
 }
 
+// O Ponto (mascote do site) reage a estes eventos. Sem o Ponto carregado, nada acontece.
+function ponto(tipo, titulo, texto) {
+  document.dispatchEvent(new CustomEvent('ponto:evento', { detail: { tipo, titulo, texto } }));
+}
+
 let toastTimer = 0;
 function toast(msg) {
   const t = $('toast');
@@ -103,7 +108,8 @@ function renderTypes() {
       'button',
       {
         type: 'button',
-        class: 'type',
+        class: 'type glass',
+        'data-mola': true,
         role: 'radio',
         'aria-checked': String(t.id === state.type),
         'data-type': t.id,
@@ -180,7 +186,7 @@ function buildForm() {
     } else {
       let input;
       if (f.type === 'select') {
-        input = el('select', { id });
+        input = el('select', { id, class: 'field glass' });
         for (const [val, label] of f.options) input.append(el('option', { value: val, text: label, selected: v[f.name] === val }));
         input.addEventListener('change', () => {
           v[f.name] = input.value;
@@ -189,11 +195,12 @@ function buildForm() {
           scheduleUpdate();
         });
       } else if (f.type === 'textarea') {
-        input = el('textarea', { id, rows: f.rows || 3, placeholder: f.placeholder || '' });
+        input = el('textarea', { id, class: 'field glass', rows: f.rows || 3, placeholder: f.placeholder || '' });
         input.value = v[f.name] || '';
       } else {
         input = el('input', {
           id,
+          class: 'field glass',
           type: f.type || 'text',
           placeholder: f.placeholder || '',
           maxlength: f.maxlength,
@@ -211,7 +218,7 @@ function buildForm() {
       }
       node = el(
         'label',
-        { class: `field ${f.half ? '' : 'full'}`, for: id },
+        { class: `fld ${f.half ? '' : 'full'}`, for: id },
         el('span', { text: f.label + (f.required ? '' : '') }),
         input,
         f.help ? el('span', { class: 'help', text: f.help }) : null,
@@ -344,6 +351,25 @@ function update() {
     });
 }
 
+// Avisa o Ponto quando o QR muda de conteúdo e a pessoa para de mexer (não a cada tecla).
+let announceTimer = 0;
+let announceSeen = '';
+let interacted = false;
+for (const ev of ['pointerdown', 'keydown']) document.addEventListener(ev, () => (interacted = true), { once: true, capture: true });
+
+function announceGenerated(kind, payload, msg) {
+  clearTimeout(announceTimer);
+  if (!interacted) return;
+  announceTimer = setTimeout(() => {
+    const key = `${kind}|${payload}|${msg}`;
+    if (key === announceSeen) return;
+    announceSeen = key;
+    if (kind === 'bad') ponto('erro', 'QR sem leitura', msg);
+    else if (kind === 'warn') ponto('info', 'QR gerado, com ressalva', msg);
+    else ponto('sucesso', 'QR gerado', msg);
+  }, 1600);
+}
+
 function reportCheck(res, qr) {
   const s = state.style;
   const notes = [];
@@ -378,7 +404,9 @@ function reportCheck(res, qr) {
     msg = `Não consegui ler este QR. Diminua o logo, aumente o contraste ou suba a correção (está em ${qr.ecc}).`;
   }
   if (notes.length && kind === 'ok') kind = 'warn';
-  setStatus(kind, [msg, ...notes].join(' '));
+  const full = [msg, ...notes].join(' ');
+  setStatus(kind, full);
+  if (current) announceGenerated(kind, current.payload, full);
 }
 
 // ---------- estilo ----------
@@ -414,7 +442,7 @@ function applyStyle(partial) {
 function swatchButton({ label, art, pressed, onClick, extra }) {
   return el(
     'button',
-    { type: 'button', class: 'swatch', 'aria-pressed': pressed == null ? false : String(pressed), onclick: onClick },
+    { type: 'button', class: 'swatch glass', 'data-mola': true, 'aria-pressed': pressed == null ? false : String(pressed), onclick: onClick },
     el('span', { class: 'art', html: art }),
     el('span', { text: label }),
     extra || null,
@@ -492,7 +520,7 @@ function renderStyleOptions() {
   const chips = $('frameTexts');
   chips.textContent = '';
   for (const text of ['ESCANEIE AQUI', 'PAGUE COM PIX', 'WI-FI GRÁTIS', 'CARDÁPIO', 'ME SIGA', 'SALVE MEU CONTATO']) {
-    chips.append(el('button', { type: 'button', class: 'chip', text, onclick: () => applyStyle({ frame: { text, style: state.style.frame.style === 'none' ? 'label' : state.style.frame.style } }) }));
+    chips.append(el('button', { type: 'button', class: 'chip glass', 'data-mola': true, text, onclick: () => applyStyle({ frame: { text, style: state.style.frame.style === 'none' ? 'label' : state.style.frame.style } }) }));
   }
 }
 
@@ -735,25 +763,41 @@ function bindDownloads() {
   $('dlPng').addEventListener('click', async () => {
     if (!current) return;
     const size = Number($('pngSize').value);
-    const canvas = await exportCanvas(size, null);
-    download(await canvasBlob(canvas, 'image/png'), `${baseName()}.png`);
+    try {
+      const canvas = await exportCanvas(size, null);
+      download(await canvasBlob(canvas, 'image/png'), `${baseName()}.png`);
+      ponto('sucesso', 'Download concluído', `PNG de ${size} px salvo. Antes de imprimir em quantidade, teste com a câmera de dois celulares.`);
+    } catch {
+      ponto('erro', 'Não consegui baixar', 'Falhou ao montar o PNG. Tente um tamanho menor ou baixe o SVG.');
+    }
   });
   $('dlSvg').addEventListener('click', () => {
     if (!current) return;
     download(svgBlob(sizedSvg(current.r, 1024)), `${baseName()}.svg`);
+    ponto('sucesso', 'Download concluído', 'SVG salvo. Ele não perde qualidade em nenhum tamanho, bom para gráfica.');
   });
   $('dlJpg').addEventListener('click', async () => {
     if (!current) return;
-    const canvas = await exportCanvas(Number($('pngSize').value), state.style.transparent ? '#ffffff' : state.style.bg);
-    download(await canvasBlob(canvas, 'image/jpeg', 0.95), `${baseName()}.jpg`);
+    try {
+      const canvas = await exportCanvas(Number($('pngSize').value), state.style.transparent ? '#ffffff' : state.style.bg);
+      download(await canvasBlob(canvas, 'image/jpeg', 0.95), `${baseName()}.jpg`);
+      ponto('sucesso', 'Download concluído', 'JPG salvo. JPG não tem transparência: o fundo foi pintado.');
+    } catch {
+      ponto('erro', 'Não consegui baixar', 'Falhou ao montar o JPG. Tente um tamanho menor.');
+    }
   });
   $('dlPdf').addEventListener('click', async () => {
     if (!current) return;
     const mm = Number($('pdfWidth').value);
-    const px = Math.min(2400, Math.round((mm / 25.4) * 300));
-    const canvas = await exportCanvas(px, '#ffffff');
-    const jpg = new Uint8Array(await (await canvasBlob(canvas, 'image/jpeg', 0.95)).arrayBuffer());
-    download(jpegToPdf(jpg, canvas.width, canvas.height, { widthMm: mm, page: 'a4' }), `${baseName()}.pdf`);
+    try {
+      const px = Math.min(2400, Math.round((mm / 25.4) * 300));
+      const canvas = await exportCanvas(px, '#ffffff');
+      const jpg = new Uint8Array(await (await canvasBlob(canvas, 'image/jpeg', 0.95)).arrayBuffer());
+      download(jpegToPdf(jpg, canvas.width, canvas.height, { widthMm: mm, page: 'a4' }), `${baseName()}.pdf`);
+      ponto('sucesso', 'Download concluído', `PDF em A4 salvo, com o QR em ${mm / 10} cm de largura.`);
+    } catch {
+      ponto('erro', 'Não consegui baixar', 'Falhou ao montar o PDF. Tente uma largura menor.');
+    }
   });
   $('copyImg').addEventListener('click', async () => {
     if (!current) return;
@@ -762,8 +806,10 @@ function bindDownloads() {
       const blob = await canvasBlob(canvas, 'image/png');
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
       toast('Imagem copiada.');
+      ponto('sucesso', 'Imagem copiada', 'Já pode colar o QR onde quiser.');
     } catch {
       toast('Este navegador não deixou copiar a imagem. Use o download.');
+      ponto('erro', 'Não consegui copiar', 'Este navegador não deixou copiar a imagem. Use o botão de baixar PNG.');
     }
   });
   $('copyPayload').addEventListener('click', async () => {
@@ -803,7 +849,10 @@ async function nativeDetect(source) {
 }
 
 async function readFromImage(file) {
-  if (!file || !/^image\//.test(file.type)) return toast('Escolha uma imagem.');
+  if (!file || !/^image\//.test(file.type)) {
+    ponto('erro', 'Isso não é uma imagem', 'Escolha uma foto ou um print em PNG, JPG ou WEBP.');
+    return toast('Escolha uma imagem.');
+  }
   const out = $('readOut');
   out.textContent = '';
   out.append(el('p', { class: 'muted', text: 'Lendo...' }));
@@ -822,6 +871,24 @@ async function readFromImage(file) {
   }
 }
 
+function announceRead(res) {
+  if (!res) {
+    ponto('erro', 'Não achei um QR', 'Tente uma foto mais de perto, reta e com boa luz, ou recorte só o QR.');
+    return;
+  }
+  const d = describe(res.text);
+  if (d.kind === 'pix') {
+    if (d.pix.crcOk) ponto('sucesso', 'Pix lido', `Recebedor: ${d.pix.name || 'não informado'}. Confira se o nome bate com quem está cobrando.`);
+    else ponto('erro', 'Pix com problema', 'O CRC não confere: o código pode ter sido alterado. Não pague sem confirmar com quem cobra.');
+  } else if (d.kind === 'pix-bad') {
+    ponto('erro', 'Pix com problema', 'A estrutura do código está quebrada. Não pague sem confirmar com quem cobra.');
+  } else if (d.kind === 'url') {
+    ponto('sucesso', 'QR lido', 'É um link. Confira o endereço antes de abrir.');
+  } else {
+    ponto('sucesso', 'QR lido', `Tipo: ${d.label}.`);
+  }
+}
+
 function parseWifi(s) {
   const get = (k) => {
     const m = s.match(new RegExp(`[:;]${k}:((?:\\\\.|[^;])*)`));
@@ -833,6 +900,7 @@ function parseWifi(s) {
 function showResult(res) {
   const out = $('readOut');
   out.textContent = '';
+  announceRead(res);
   if (!res) {
     out.append(
       el('div', { class: 'alert warn', html: icon('alert') }, el('span', { text: 'Não achei um QR code nesta imagem. Tente uma foto mais de perto, reta e com boa luz.' })),
@@ -886,7 +954,7 @@ function showResult(res) {
   actions.append(
     el('button', {
       type: 'button',
-      class: 'btn sm secondary',
+      class: 'btn btn-sm glass',
       html: icon('copy') + 'Copiar',
       onclick: async () => {
         try {
@@ -899,12 +967,12 @@ function showResult(res) {
     }),
   );
   if (d.kind === 'url') {
-    actions.append(el('a', { class: 'btn sm secondary', href: text, target: '_blank', rel: 'noopener noreferrer nofollow', html: icon('out') + 'Abrir link' }));
+    actions.append(el('a', { class: 'btn btn-sm glass', href: text, target: '_blank', rel: 'noopener noreferrer nofollow', html: icon('out') + 'Abrir link' }));
   }
   actions.append(
     el('button', {
       type: 'button',
-      class: 'btn sm ghost',
+      class: 'btn btn-sm btn-tinted glass',
       html: icon('refresh') + 'Usar no gerador',
       onclick: () => {
         if (d.kind === 'url') {
@@ -925,10 +993,14 @@ let camStream = null;
 let camTimer = 0;
 
 async function startCamera() {
-  if (!navigator.mediaDevices?.getUserMedia) return toast('Este navegador não dá acesso à câmera. Envie uma foto.');
+  if (!navigator.mediaDevices?.getUserMedia) {
+    ponto('erro', 'Sem acesso à câmera', 'Este navegador não dá acesso à câmera. Envie uma foto do QR.');
+    return toast('Este navegador não dá acesso à câmera. Envie uma foto.');
+  }
   try {
     camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 } }, audio: false });
   } catch {
+    ponto('erro', 'Câmera negada', 'Sem permissão para a câmera. Libere no cadeado da barra de endereço ou envie uma foto do QR.');
     return toast('Sem permissão para a câmera.');
   }
   const video = $('camVideo');
@@ -1021,10 +1093,12 @@ async function runBatch() {
   const status = $('batchStatus');
   if (!items.length) {
     status.textContent = 'Cole ao menos uma linha.';
+    ponto('erro', 'Lista vazia', 'Cole ao menos uma linha, com um conteúdo por linha.');
     return;
   }
   if (items.length > 1000) {
     status.textContent = 'Até 1000 por vez.';
+    ponto('erro', 'Lista grande demais', 'São até 1000 por vez. Divida a lista em partes.');
     return;
   }
   const fmt = $('batchFormat').value;
@@ -1060,6 +1134,8 @@ async function runBatch() {
     }
     if (files.length) download(zip(files), `qr-livre-lote-${files.length}.zip`);
     status.textContent = `${files.length} QR code${files.length === 1 ? '' : 's'} no ZIP.` + (failed.length ? ` Linhas grandes demais, puladas: ${failed.slice(0, 10).join(', ')}.` : '');
+    if (files.length) ponto(failed.length ? 'info' : 'sucesso', 'ZIP concluído', status.textContent);
+    else ponto('erro', 'Nenhum QR gerado', 'Todas as linhas ficaram grandes demais para um QR. Encurte o conteúdo.');
   } finally {
     $('batchGo').disabled = false;
   }
