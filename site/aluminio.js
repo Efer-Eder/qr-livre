@@ -1,7 +1,3 @@
-/* Alumínio: interação das páginas públicas de efer.online (sem React, sem dependência).
-   Mesmo comportamento do hub: o brilho do vidro segue o cursor, botões crescem com mola,
-   cards ganham luz e inclinação, a barra escurece sobre seções escuras, seções entram
-   com fade e os menus abrem a partir do botão. Anima sempre (pedido do Efer). */
 (function () {
   "use strict";
   if (window.__aluminio) return; window.__aluminio = true;
@@ -32,7 +28,6 @@
     el._mola = m; return m;
   }
 
-  // Hover com mouse
   if (fino) {
     var botao = null, sup = null;
     function soltarBotao() {
@@ -70,7 +65,6 @@
     document.addEventListener("pointerout", function (e) { if (!e.relatedTarget) { soltarBotao(); soltarSup(); } }, { passive: true });
   }
 
-  // Toque: brilho no ponto do toque e mola curta
   document.addEventListener("pointerdown", function (e) {
     var b = e.target instanceof Element && e.target.closest(BOTOES);
     if (!b) return;
@@ -86,7 +80,6 @@
     addEventListener("pointerup", up); addEventListener("pointercancel", up);
   }, { passive: true });
 
-  // Barra flutuante escurece sobre .sec-dark
   function navAdaptativa() {
     var nav = document.querySelector(".nav-wrap"); if (!nav) return;
     var pend = false;
@@ -102,7 +95,6 @@
     conferir();
   }
 
-  // Entrada das seções
   function reveal() {
     var els = document.querySelectorAll(".reveal");
     if (!("IntersectionObserver" in window)) { els.forEach(function (el) { el.classList.add("in"); }); return; }
@@ -112,7 +104,6 @@
     els.forEach(function (el) { io.observe(el); });
   }
 
-  // Menus: <button data-menu="id"> abre <div class="menu glass" id="id">
   function menus() {
     var aberto = null, dono = null;
     function fechar(foco) {
@@ -146,6 +137,220 @@
     });
   }
 
-  function iniciar() { navAdaptativa(); reveal(); menus(); }
+  function visor() {
+    var EXT = /\.(webp|png|jpe?g|gif|avif)(\?[^#]*)?(#.*)?$/i;
+    var ov = null, palco, img, leg, pct, bAnt, bProx, cont, barra;
+    var lista = [], idx = 0, s = 1, x = 0, y = 0, origem = null, focoAntes = null, aberto = false;
+    var ptrs = new Map(), gesto = null, moveu = false;
+    var ICONES = {
+      ant: '<path d="M15 5l-7 7 7 7"/>', prox: '<path d="M9 5l7 7-7 7"/>',
+      menos: '<path d="M5 12h14"/>', mais: '<path d="M12 5v14M5 12h14"/>', fechar: '<path d="M6 6l12 12M18 6L6 18"/>'
+    };
+    function eLink(a) {
+      return a && a.matches("a[href]") && !a.hasAttribute("download") && !a.hasAttribute("data-sem-visor") &&
+        !(a.target && a.target !== "_self") && EXT.test(a.getAttribute("href"));
+    }
+    function botao(nome, rotulo) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "visor-b"; b.setAttribute("aria-label", rotulo); b.title = rotulo;
+      b.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONES[nome] + "</svg>";
+      return b;
+    }
+    function montar() {
+      ov = document.createElement("div");
+      ov.className = "visor"; ov.hidden = true;
+      ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Imagem ampliada");
+      palco = document.createElement("div"); palco.className = "visor-palco";
+      img = document.createElement("img"); img.className = "visor-img"; img.alt = ""; img.draggable = false;
+      palco.appendChild(img);
+      leg = document.createElement("p"); leg.className = "visor-leg"; leg.id = "visor-leg";
+      barra = document.createElement("div"); barra.className = "visor-barra glass";
+      bAnt = botao("ant", "Imagem anterior");
+      var bMenos = botao("menos", "Diminuir zoom");
+      pct = document.createElement("button"); pct.type = "button"; pct.className = "visor-b visor-pct"; pct.title = "Tamanho original"; pct.setAttribute("aria-label", "Voltar ao tamanho original");
+      var bMais = botao("mais", "Aumentar zoom");
+      bProx = botao("prox", "Próxima imagem");
+      cont = document.createElement("span"); cont.className = "visor-cont";
+      var sep = document.createElement("span"); sep.className = "visor-sep";
+      var bFechar = botao("fechar", "Fechar"); bFechar.classList.add("visor-fechar");
+      [bAnt, cont, bProx, sep.cloneNode(), bMenos, pct, bMais, sep, bFechar].forEach(function (n) { barra.appendChild(n); });
+      ov.appendChild(palco); ov.appendChild(leg); ov.appendChild(barra);
+      document.body.appendChild(ov);
+      ov.setAttribute("aria-describedby", "visor-leg");
+      bAnt.addEventListener("click", function () { ir(-1); });
+      bProx.addEventListener("click", function () { ir(1); });
+      bMenos.addEventListener("click", function () { zoomCentro(s / 1.5); });
+      bMais.addEventListener("click", function () { zoomCentro(s * 1.5); });
+      pct.addEventListener("click", function () { s = 1; x = 0; y = 0; aplicar(); });
+      bFechar.addEventListener("click", fechar);
+      ov.addEventListener("wheel", function (e) {
+        e.preventDefault();
+        var d = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+        zoomEm(s * Math.exp(-d * (e.ctrlKey ? 0.01 : 0.0018)), e.clientX, e.clientY, true);
+      }, { passive: false });
+      img.addEventListener("dblclick", function (e) {
+        if (s > 1.01) { s = 1; x = 0; y = 0; aplicar(); } else zoomEm(2.5, e.clientX, e.clientY);
+      });
+      ov.addEventListener("pointerdown", baixo);
+      ov.addEventListener("pointermove", mover);
+      ov.addEventListener("pointerup", soltar);
+      ov.addEventListener("pointercancel", soltar);
+      document.addEventListener("keydown", function (e) { if (aberto) teclas(e); });
+    }
+    function centro() { var r = palco.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
+    function limitar() {
+      var w = img.offsetWidth, h = img.offsetHeight;
+      var mx = Math.max(0, (w * s - innerWidth) / 2 + w * 0.08), my = Math.max(0, (h * s - innerHeight) / 2 + h * 0.08);
+      if (s <= 1) { mx = 0; my = 0; }
+      x = Math.max(-mx, Math.min(mx, x)); y = Math.max(-my, Math.min(my, y));
+    }
+    function aplicar(semLimite) {
+      if (!semLimite) limitar();
+      img.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px) scale(" + s.toFixed(4) + ")";
+      pct.textContent = Math.round(s * 100) + "%";
+      ov.toggleAttribute("data-zoom", s > 1.01);
+    }
+    function zoomEm(ns, cx, cy, rapido) {
+      ns = Math.max(1, Math.min(6, ns));
+      var c = centro(), ux = (cx - c.x - x) / s, uy = (cy - c.y - y) / s;
+      s = ns; x = cx - c.x - ux * s; y = cy - c.y - uy * s;
+      if (rapido) ov.classList.add("visor-arrastando");
+      aplicar();
+      if (rapido) { clearTimeout(zoomEm.t); zoomEm.t = setTimeout(function () { ov.classList.remove("visor-arrastando"); }, 120); }
+    }
+    function zoomCentro(ns) { var c = centro(); zoomEm(ns, c.x, c.y); }
+    function baixo(e) {
+      if (e.target.closest(".visor-barra")) return;
+      ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      try { ov.setPointerCapture(e.pointerId); } catch (er) { }
+      moveu = false;
+      if (ptrs.size === 2) {
+        var p = Array.from(ptrs.values());
+        gesto = { tipo: "pinca", d: Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y), s: s, mx: (p[0].x + p[1].x) / 2, my: (p[0].y + p[1].y) / 2, x: x, y: y };
+      } else if (ptrs.size === 1) {
+        gesto = { tipo: s > 1.01 ? "arrasto" : "passe", x0: e.clientX, y0: e.clientY, x: x, y: y, alvo: e.target };
+      }
+    }
+    function mover(e) {
+      if (!ptrs.has(e.pointerId) || !gesto) return;
+      ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (gesto.tipo === "pinca" && ptrs.size >= 2) {
+        var p = Array.from(ptrs.values());
+        var d = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y), mx = (p[0].x + p[1].x) / 2, my = (p[0].y + p[1].y) / 2;
+        var c = centro(), ns = Math.max(1, Math.min(6, gesto.s * d / gesto.d));
+        var ux = (gesto.mx - c.x - gesto.x) / gesto.s, uy = (gesto.my - c.y - gesto.y) / gesto.s;
+        s = ns; x = mx - c.x - ux * s; y = my - c.y - uy * s;
+        moveu = true; ov.classList.add("visor-arrastando"); aplicar();
+        return;
+      }
+      var dx = e.clientX - gesto.x0, dy = e.clientY - gesto.y0;
+      if (Math.abs(dx) + Math.abs(dy) > 6) moveu = true;
+      if (!moveu) return;
+      ov.classList.add("visor-arrastando");
+      if (gesto.tipo === "arrasto") { x = gesto.x + dx; y = gesto.y + dy; aplicar(); }
+      else if (gesto.tipo === "passe" && lista.length > 1) { x = dx * 0.6; y = 0; aplicar(true); }
+    }
+    function soltar(e) {
+      if (!ptrs.has(e.pointerId)) return;
+      ptrs.delete(e.pointerId);
+      var g = gesto;
+      if (ptrs.size) { var q = Array.from(ptrs.values())[0]; gesto = { tipo: s > 1.01 ? "arrasto" : "passe", x0: q.x, y0: q.y, x: x, y: y }; moveu = true; return; }
+      gesto = null; ov.classList.remove("visor-arrastando");
+      if (!g) return;
+      if (g.tipo === "passe" && moveu) {
+        var dx = e.clientX - g.x0;
+        if (Math.abs(dx) > 70 && lista.length > 1) { ir(dx < 0 ? 1 : -1); return; }
+        x = 0; y = 0; aplicar(); return;
+      }
+      if (!moveu && e.type === "pointerup" && g.alvo && g.alvo !== img && !g.alvo.closest(".visor-barra")) fechar();
+    }
+    function teclas(e) {
+      if (e.key === "Escape") { e.preventDefault(); fechar(); }
+      else if (e.key === "ArrowLeft" && lista.length > 1) { e.preventDefault(); ir(-1); }
+      else if (e.key === "ArrowRight" && lista.length > 1) { e.preventDefault(); ir(1); }
+      else if (e.key === "+" || e.key === "=") { e.preventDefault(); zoomCentro(s * 1.5); }
+      else if (e.key === "-") { e.preventDefault(); zoomCentro(s / 1.5); }
+      else if (e.key === "0") { e.preventDefault(); s = 1; x = 0; y = 0; aplicar(); }
+      else if (e.key === "Tab") {
+        var f = Array.from(barra.querySelectorAll("button:not([disabled])"));
+        var i = f.indexOf(document.activeElement);
+        e.preventDefault();
+        f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+      }
+    }
+    function legenda(a) {
+      var id = a.getAttribute("aria-labelledby"), el = id && document.getElementById(id);
+      var t = el ? el.textContent : a.getAttribute("aria-label") || a.title || (a.querySelector("img") && a.querySelector("img").alt) || "";
+      return t.replace(/\s+/g, " ").trim();
+    }
+    function miniatura(a) { var m = a.querySelector("img"); return (m || a).getBoundingClientRect(); }
+    function mostrar(i, voo) {
+      idx = (i + lista.length) % lista.length;
+      var a = lista[idx]; origem = a;
+      s = 1; x = 0; y = 0;
+      var t = legenda(a);
+      leg.textContent = t; leg.hidden = !t;
+      img.alt = t;
+      cont.textContent = lista.length > 1 ? (idx + 1) + " de " + lista.length : "";
+      [bAnt, bProx, cont].forEach(function (n) { n.hidden = lista.length < 2; });
+      barra.querySelectorAll(".visor-sep")[0].hidden = lista.length < 2;
+      ov.classList.add("visor-arrastando");
+      img.style.transform = "translate(0px,0px) scale(0.96)"; img.style.opacity = "0";
+      img.src = a.href;
+      var pronto = function () {
+        if (origem !== a) return;
+        if (voo) {
+          var r1 = miniatura(a), r2 = img.getBoundingClientRect();
+          if (r1.width && r2.width) {
+            img.style.transform = "translate(" + (r1.left + r1.width / 2 - (r2.left + r2.width / 2)).toFixed(1) + "px," +
+              (r1.top + r1.height / 2 - (r2.top + r2.height / 2)).toFixed(1) + "px) scale(" + (r1.width / r2.width).toFixed(4) + ")";
+          }
+        }
+        img.style.opacity = "1";
+        void img.offsetWidth;
+        ov.classList.remove("visor-arrastando");
+        aplicar();
+      };
+      (img.decode ? img.decode() : Promise.resolve()).then(pronto, pronto);
+      [1, -1].forEach(function (d) { if (lista.length > 1) { var p = new Image(); p.src = lista[(idx + d + lista.length) % lista.length].href; } });
+    }
+    function ir(d) { if (lista.length > 1) mostrar(idx + d, false); }
+    function abrir(a) {
+      if (!ov) montar();
+      lista = Array.from(document.querySelectorAll("a[href]")).filter(eLink);
+      if (lista.indexOf(a) < 0) lista = [a];
+      focoAntes = document.activeElement;
+      ov.hidden = false; aberto = true;
+      document.documentElement.classList.add("visor-trava");
+      void ov.offsetWidth;
+      ov.setAttribute("data-aberto", "");
+      mostrar(lista.indexOf(a), true);
+      ov.querySelector(".visor-fechar").focus({ preventScroll: true });
+    }
+    function fechar() {
+      if (!aberto) return; aberto = false;
+      ptrs.clear(); gesto = null;
+      var a = origem, r1 = a && miniatura(a), r2 = img.getBoundingClientRect();
+      ov.classList.remove("visor-arrastando");
+      if (r1 && r1.width && r1.bottom > 0 && r1.top < innerHeight && r2.width) {
+        var k = r1.width / (r2.width / s);
+        img.style.transform = "translate(" + (r1.left + r1.width / 2 - (r2.left + r2.width / 2) + x).toFixed(1) + "px," +
+          (r1.top + r1.height / 2 - (r2.top + r2.height / 2) + y).toFixed(1) + "px) scale(" + k.toFixed(4) + ")";
+      } else img.style.opacity = "0";
+      ov.removeAttribute("data-aberto");
+      document.documentElement.classList.remove("visor-trava");
+      setTimeout(function () { if (!aberto) { ov.hidden = true; img.removeAttribute("src"); } }, 340);
+      if (focoAntes && focoAntes.focus) focoAntes.focus({ preventScroll: true });
+    }
+    document.addEventListener("click", function (e) {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var a = e.target instanceof Element && e.target.closest("a[href]");
+      if (!a || !eLink(a)) return;
+      e.preventDefault();
+      abrir(a);
+    });
+  }
+
+  function iniciar() { navAdaptativa(); reveal(); menus(); visor(); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", iniciar); else iniciar();
 })();

@@ -1,4 +1,3 @@
-// Campo "Pergunta pro Ponto" do rodapé.
 document.querySelectorAll('[data-ponto-pergunta]').forEach(function (f) {
   f.addEventListener('submit', function (e) {
     e.preventDefault();
