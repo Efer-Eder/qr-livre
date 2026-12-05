@@ -229,10 +229,10 @@
 
             <div class="tabpanel" role="tabpanel" id="tab-logo" aria-labelledby="t-logo" hidden>
               <div class="logo-row">
-                <label class="drop glass" id="logoDrop" data-ponto="Envie um logo para ficar no centro do QR. A imagem fica só no seu navegador. Com logo, a correção de erros sobe para H sozinha." data-ponto-title="Logo" data-ponto-hint="PNG, JPG, WEBP ou SVG.">
+                <label class="drop glass" id="logoDrop" data-ponto="Envie um logo para ficar no centro do QR. A imagem fica só no seu navegador. Com logo, a correção de erros sobe para H sozinha." data-ponto-title="Logo" data-ponto-hint="PNG, JPG, WEBP, GIF ou SVG.">
                   <input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" />
                   <span data-icon="upload"></span>
-                  <span><b>Enviar logo</b><br /><span class="muted small">PNG, JPG, WEBP ou SVG. Fica só no seu navegador.</span></span>
+                  <span><b>Enviar logo</b><br /><span class="muted small">PNG, JPG, WEBP, GIF ou SVG. Fica só no seu navegador.</span></span>
                 </label>
                 <div class="logo-current" id="logoCurrent" hidden>
                   <img id="logoThumb" alt="Logo escolhido" />
@@ -609,9 +609,9 @@
       <div class="fc-card glass">
         <span class="fc-ponto" data-ponto-ninho aria-hidden="true"></span>
         <div class="fc-head">
-          <div><h3>efer<span class="marca-dot">.</span>online</h3><p>Projetos open source, jogos e ferramentas, feitos e mantidos por Efer Eder.</p></div>
+          <div><h3>efer<span class="marca-dot">.</span>online</h3><p>Projetos open source, jogos e ferramentas, que eu faço e mantenho.</p></div>
           <div class="fc-status">
-            <span class="chip glass"><span class="dot"></span>9 projetos no ar</span>
+            <span class="chip glass"><span class="dot"></span>11 projetos no ar</span>
             <span class="chip glass"><span class="dot"></span>5 open source</span>
             <a class="chip glass" href="/#infra-t">Ver status</a>
           </div>
@@ -621,13 +621,15 @@
             <li><a href="/projeto/brasil-dev-kit/">Brasil Dev Kit</a></li>
             <li><a href="/projeto/brasil-tax-playground">Brasil Tax Playground</a></li>
             <li><a href="/projeto/agent-orchestra/">Agent Orchestra</a></li>
-            <li><a href="/projeto/contraprova/">Contraprova</a></li>
-            <li><a href="/projeto/qr-livre/">QR Livre</a></li></ul></div>
-          <div class="ft-col"><h4>Jogos e CS2</h4><ul>
-            <li><a href="/jogo/fdpsa/">FDP S/A</a><span class="tag">+18</span></li>
+            <li><a href="/projeto/contraprova/">Contraprova</a></li></ul></div>
+          <div class="ft-col"><h4>Jogos</h4><ul>
+            <li><a href="/jogo/saideira/">Saideira</a><span class="tag">+18</span></li>
+            <li><a href="/projeto/kodlumi/">Kodlumi</a></li>
             <li><a href="/jogo/cs2-life/">CS2 Life</a></li>
             <li><a href="/projeto/revengy-cs2/">Revengy</a></li></ul></div>
           <div class="ft-col"><h4>Ferramentas</h4><ul>
+            <li><a href="/projeto/baixador/">Baixador</a></li>
+            <li><a href="/projeto/qr-livre/">QR Livre</a></li>
             <li><a href="/projeto/gerenciador-de-rede/">Gerenciador de Rede</a></li>
             <li><a href="/api/brasil-dev-kit/">API pública</a></li></ul></div>
           <div class="ft-col"><h4>Site</h4><ul>
@@ -652,27 +654,27 @@
     <noscript><p class="noscript">O gerador precisa de JavaScript ligado. Nada é enviado para servidor.</p></noscript>
 
     <template id="ponto-faq">
-      <details data-ponto-faq data-ponto-keywords="que e isso qr livre gerador sobre">
+      <details data-ponto-faq data-ponto-keywords="o que e qr livre gerador de qr code sobre projeto">
         <summary>O que é o QR Livre?</summary>
         <p>Um gerador de QR code grátis e open source que roda inteiro no navegador. Também lê e confere QR, e gera vários de uma vez em ZIP.</p>
       </details>
-      <details data-ponto-faq data-ponto-keywords="como usar gerar criar passo">
+      <details data-ponto-faq data-ponto-keywords="como usar gerar criar qr code passo a passo">
         <summary>Como eu uso?</summary>
         <p>Escolha o tipo de conteúdo, preencha os campos, ajuste o visual se quiser e baixe em PNG, SVG, JPG ou PDF. A prévia atualiza enquanto você digita.</p>
       </details>
-      <details data-ponto-faq data-ponto-keywords="gratis custo pago cadastro marca dagua open source licenca mit">
+      <details data-ponto-faq data-ponto-keywords="gratis gratuito custo plano pago marca dagua open source licenca mit">
         <summary>É grátis? É open source?</summary>
         <p>É grátis, sem cadastro e sem marca d'água. O código é aberto, com licença MIT.</p>
       </details>
-      <details data-ponto-faq data-ponto-keywords="codigo github repositorio fonte onde">
+      <details data-ponto-faq data-ponto-keywords="codigo github repositorio codigo aberto">
         <summary>Onde está o código?</summary>
         <p>No GitHub, em github.com/Efer-Eder/qr-livre. Tudo foi escrito do zero, em JavaScript puro, sem biblioteca de terceiros.</p>
       </details>
-      <details data-ponto-faq data-ponto-keywords="quem fez autor criador efer">
+      <details data-ponto-faq data-ponto-keywords="quem fez autor criador">
         <summary>Quem fez?</summary>
-        <p>Efer Eder, que também mantém os outros projetos de efer.online.</p>
+        <p>O Efer, que também faz e mantém os outros projetos de efer.online.</p>
       </details>
-      <details data-ponto-faq data-ponto-keywords="expira validade dinamico estatico para de funcionar">
+      <details data-ponto-faq data-ponto-keywords="expira validade dinamico estatico prazo">
         <summary>O QR code gerado aqui expira?</summary>
         <p>Não. O conteúdo fica gravado no próprio desenho do QR, sem servidor no meio. Ele funciona enquanto o destino existir (o site, a chave Pix, a rede Wi-Fi).</p>
       </details>
@@ -684,30 +686,50 @@
         <summary>O QR do Pix serve em qualquer banco?</summary>
         <p>Sim. É o BR Code estático do padrão do Banco Central, o mesmo do Pix copia e cola. O código de verificação (CRC) é calculado aqui e conferido na hora.</p>
       </details>
-      <details data-ponto-faq data-ponto-keywords="formatos baixar download png svg jpg pdf tamanho">
+      <details data-ponto-faq data-ponto-keywords="formatos png svg jpg pdf download resolucao">
         <summary>Em quais formatos eu baixo?</summary>
         <p>PNG (de 512 até 4096 px), SVG, JPG e PDF em A4, com a largura em centímetros que você escolher. Dá para copiar a imagem direto também.</p>
       </details>
-      <details data-ponto-faq data-ponto-keywords="privacidade dados servidor senha logo seguro">
+      <details data-ponto-faq data-ponto-keywords="privacidade dados servidor senha wifi cookies analytics">
         <summary>Meus dados vão para algum servidor?</summary>
         <p>Não. Gerar, ler e montar o ZIP roda no seu navegador. A página não tem analytics nem cookies. O que fica salvo, só no seu navegador, é o visual que você escolheu, nunca o conteúdo.</p>
       </details>
-      <details data-ponto-faq data-ponto-keywords="ler leitor conferir pix golpe camera foto print">
+      <details data-ponto-faq data-ponto-keywords="leitor ler qr conferir pix golpe camera">
         <summary>Como confiro um QR antes de pagar?</summary>
         <p>Na seção Ler e conferir, envie uma foto, cole um print ou use a câmera. Para Pix, aparecem quem recebe, a cidade e o valor, e um alerta se o código foi alterado.</p>
       </details>
-      <details data-ponto-faq data-ponto-keywords="lote varios muitos zip planilha csv">
+      <details data-ponto-faq data-ponto-keywords="lote varios zip planilha csv">
         <summary>Dá para gerar vários de uma vez?</summary>
         <p>Dá. Cole um conteúdo por linha (ou nome e conteúdo, da planilha) e baixe um ZIP de PNG ou SVG com o visual escolhido. O limite é de 1000 por vez.</p>
       </details>
-      <details data-ponto-faq data-ponto-keywords="conferencia leitura nao le logo grande contraste dificil correcao">
+      <details data-ponto-faq data-ponto-keywords="conferencia leitura correcao erros contraste">
         <summary>O que é a conferência de leitura?</summary>
         <p>A cada mudança, a página tenta ler o QR de volta e mede quanto da correção de erros sobra. Logo grande ou pouco contraste aparecem ali. Mesmo assim, teste com a câmera do celular.</p>
+      </details>
+      <details data-ponto-faq data-ponto-keywords="cadastro conta login registro">
+        <summary>Precisa de cadastro?</summary>
+        <p>Não. Não existe conta nem login: abre a página, gera e baixa.</p>
+      </details>
+      <details data-ponto-faq data-ponto-keywords="imprimir impressao tamanho minimo cartao grafica">
+        <summary>Qual o tamanho mínimo para imprimir?</summary>
+        <p>Deixe o QR com pelo menos 2 cm de lado, ou 3 cm se tiver logo. Prefira SVG ou PDF e mantenha uma margem livre em volta. Teste com a câmera antes de imprimir em quantidade.</p>
+      </details>
+      <details data-ponto-faq data-ponto-keywords="logo cores cor gradiente moldura personalizar">
+        <summary>Posso pôr cor e logo no QR?</summary>
+        <p>Pode. Dá para mudar cores, gradiente e moldura, e enviar um logo em PNG, JPG, WEBP, GIF ou SVG, de até 8 MB. Ao pôr o logo, a correção de erros sobe para H sozinha, e a conferência de leitura avisa se ficou difícil de ler.</p>
+      </details>
+      <details data-ponto-faq data-ponto-keywords="vcard mecard cartao visita">
+        <summary>Qual a diferença entre vCard e MeCard?</summary>
+        <p>O vCard guarda mais campos, como cargo, telefone fixo e endereço completo. O MeCard é mais curto e gera um QR menor, bom para cartão de visita pequeno.</p>
+      </details>
+      <details data-ponto-faq data-ponto-keywords="pontinhos densidade complexo cheio modulos">
+        <summary>Por que meu QR ficou cheio de pontinhos?</summary>
+        <p>Quanto mais texto, mais pontos. Encurte o link, use MeCard no lugar de vCard, ou baixe a correção para M ou L quando não houver logo.</p>
       </details>
     </template>
 
     <script src="aluminio.js?v=1"></script>
     <script src="js/rodape.js?v=1"></script>
-    <script src="/ponto.js?v=12" data-companion></script>
+    <script src="/ponto.js?v=13" data-companion></script>
   </body>
 </html>
