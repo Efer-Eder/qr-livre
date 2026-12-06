@@ -1145,7 +1145,6 @@ async function loadGithub() {
 
 function init() {
   hydrateIcons();
-  $('year').textContent = String(new Date().getFullYear());
   renderTypes();
   for (const b of $('types').children) b.tabIndex = b.dataset.type === state.type ? 0 : -1;
   buildForm();
