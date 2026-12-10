@@ -156,9 +156,15 @@ input[type='checkbox']:focus-visible { outline: none; box-shadow: 0 0 0 4px rgb(
 .dl-row { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 8px; }
 .pdf-size span { font-size: 13px !important; color: var(--ink-2) !important; }
 .pdf-size select { width: 104px; height: 36px; font-size: 14px; }
-.payload { margin-top: 16px; border-top: 0.5px solid var(--line); padding-top: 10px; }
-.payload summary { cursor: pointer; font-size: 14px; color: var(--ink-2); padding: 6px 0; }
-.payload pre { margin: 8px 0 12px; padding: 12px 14px; max-height: 160px; overflow: auto; white-space: pre-wrap; word-break: break-all; background: var(--bg); border-radius: 14px; font-size: 12px; line-height: 18px; letter-spacing: 0; }
+.payload { margin-top: 16px; background: var(--bg); border-radius: 16px; padding: 0 16px; transition: box-shadow .25s; }
+.payload[open] { padding-bottom: 14px; }
+.payload summary { cursor: pointer; font-size: 14px; font-weight: 500; color: var(--ink-2); padding: 12px 28px 12px 0; list-style: none; position: relative; }
+.payload summary::-webkit-details-marker { display: none; }
+.payload summary::marker { content: ''; }
+.payload summary::after { content: ''; position: absolute; right: 0; top: 50%; width: 16px; height: 16px; translate: 0 -50%; transition: rotate .3s var(--spring); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2386868B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E") center / 16px no-repeat; }
+.payload[open] summary::after { rotate: 180deg; }
+.payload summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; border-radius: 10px; }
+.payload pre { margin: 0 0 12px; padding: 12px 14px; max-height: 160px; overflow: auto; white-space: pre-wrap; word-break: break-all; background: var(--surface); border-radius: 12px; font-size: 12px; line-height: 18px; letter-spacing: 0; }
 .tip { margin: 14px 0 0; }
 
 .section { padding: 96px 0; }
@@ -242,4 +248,8 @@ input[type='checkbox']:focus-visible { outline: none; box-shadow: 0 0 0 4px rgb(
   .compare th, .compare td { padding: 12px 10px; font-size: 14px; }
   .faq details { padding: 0 18px; }
   .preview-card { padding: 18px !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .payload:not([class*="ponto-"]), .payload summary:not([class*="ponto-"])::after { transition: none; }
 }
